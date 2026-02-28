@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리집 달란트 시장</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🏠 우리집 달란트 시스템</h1>
+    <div id="salary-msg" class="salary-message"></div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('dashboard', event)">내 통장</button>
+        <button class="tab-btn" onclick="showTab('shop', event)">상점/식권</button>
+        <button class="tab-btn" onclick="showTab('admin', event)">관리자</button>
+    </div>
+
+    <!-- 1. 대시보드 (통장 기능) -->
+    <div id="dashboard" class="tab-content active">
+        <h2>👨‍👩‍👧‍👦 가족 통장 현황</h2>
+        <div id="user-list"></div>
+    </div>
+
+    <!-- 2. 상점 및 식권 -->
+    <div id="shop" class="tab-content">
+        <h2>🛒 상품 구매</h2>
+        <div style="margin-bottom: 20px;">
+            <label>구매자 선택:</label>
+            <select id="buyer-select"></select>
+        </div>
+        
+        <h3>등록된 상품</h3>
+        <div id="product-list"></div>
+
+        <hr>
+
+        <h2>🍽️ 식권 및 좌석 선택</h2>
+        <p>식권을 구매하면 좌석을 선택하세요. (2시간 이용)</p>
+        <div class="seat-map">
+            <!-- 위쪽 C, D -->
+            <div class="seat-row">
+                <div class="seat" id="seat-C" onclick="reserveSeat('C')">C<span class="seat-timer"></span></div>
+                <div class="seat" id="seat-D" onclick="reserveSeat('D')">D<span class="seat-timer"></span></div>
+            </div>
+            
+            <!-- 중간 E, 테이블 -->
+            <div class="seat-wrapper">
+                <div class="seat" id="seat-E" onclick="reserveSeat('E')">E<span class="seat-timer"></span></div>
+                <div class="table-area">식탁</div>
+            </div>
+
+            <!-- 아래쪽 A, B -->
+            <div class="seat-row">
+                <div class="seat" id="seat-A" onclick="reserveSeat('A')">A<span class="seat-timer"></span></div>
+                <div class="seat" id="seat-B" onclick="reserveSeat('B')">B<span class="seat-timer"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 관리자 -->
+    <div id="admin" class="tab-content">
+        <h2>🔧 관리자 메뉴</h2>
+        
+        <div class="card">
+            <h3>💰 달란트 지급/차감</h3>
+            <select id="admin-user-select">
+                <option value="all">모두에게</option>
+            </select>
+            <select id="admin-currency-select"></select>
+            <input type="number" id="admin-amount" placeholder="금액 (차감은 -입력)">
+            <input type="text" id="admin-reason" placeholder="사유 (예: 심부름, 벌금)">
+            <button class="btn-primary" onclick="adminTransaction()">적용하기</button>
+        </div>
+
+        <div class="card">
+            <h3>✨ 사용자에게 효과 부여</h3>
+            <label>누구에게:</label>
+            <select id="effect-user-select"></select>
+            <label>어떤 효과를:</label>
+            <select id="effect-id-select"></select>
+            <button class="btn-secondary" onclick="applyEffectToUser()">효과 부여</button>
+        </div>
+
+        <div class="card">
+            <h3>📜 의무 만들기/관리</h3>
+            <input type="text" id="new-duty-name" placeholder="의무 이름 (예: 방 청소)">
+            <label>보상 (없으면 비워두세요)</label>
+            <input type="number" id="new-duty-reward-amount" placeholder="보상 금액">
+            <select id="new-duty-reward-currency"></select>
+            <button class="btn-primary" onclick="createDuty()">의무 만들기</button>
+            <hr>
+            <h4>생성된 의무 목록</h4>
+            <div id="defined-duties-list"></div>
+        </div>
+
+        <div class="card">
+            <h3>📌 의무 부여하기</h3>
+            <label>누구에게:</label>
+            <select id="duty-user-select">
+                <option value="all">모두에게</option>
+            </select>
+            <label>어떤 의무를:</label>
+            <select id="duty-id-select"></select>
+            <button class="btn-secondary" onclick="assignDuty()">의무 부여</button>
+        </div>
+
+        <div class="card">
+            <h3>⚙️ 효과 만들기/관리</h3>
+            <input type="text" id="new-effect-name" placeholder="효과 이름 (예: 식권 무료)">
+            <select id="new-effect-type" onchange="toggleEffectTarget()">
+                <option value="simple_tag">단순 텍스트 (능력 없음)</option>
+                <option value="product_rebate">상품 구매 시 환급</option>
+                <option value="discount_amount">상품 할인 (금액)</option>
+                <option value="discount_rate">상품 할인 (%)</option>
+                <option value="free_pass">상품 무료 (0원)</option>
+            </select>
+            <div id="effect-target-wrapper" style="display:none;">
+                <label>어떤 상품에 적용?</label>
+                <select id="new-effect-product-target"></select>
+                <input type="number" id="new-effect-amount" placeholder="수치 (환급액, 할인액, 할인율 등)">
+            </div>
+            <button class="btn-primary" onclick="createEffect()">새 효과 만들기</button>
+            <hr>
+            <h4>생성된 효과 목록</h4>
+            <div id="defined-effects-list"></div>
+        </div>
+        <div class="card">
+            <h3>💎 새로운 재화(화폐) 만들기</h3>
+            <input type="text" id="new-currency-name" placeholder="재화 이름 (예: 황금열쇠)">
+            <input type="text" id="new-currency-desc" placeholder="능력/설명 (예: 특별한 상자 열기)">
+            <label><input type="checkbox" id="new-currency-mileage"> 사용 시 마일리지 적립 가능?</label>
+            <button class="btn-primary" onclick="createCurrency()">재화 생성</button>
+            <hr>
+            <h4>생성된 재화 목록</h4>
+            <div id="currency-list"></div>
+        </div>
+        <div class="card">
+            <h3>📦 상품 직접 추가 (기능 2)</h3>
+            <input type="text" id="new-prod-name" placeholder="상품명">
+            <input type="number" id="new-prod-price" placeholder="가격">
+            <select id="new-prod-type">
+                <option value="dalant">달란트 결제</option>
+                <option value="mileage">마일리지 결제</option>
+            </select>
+            <input type="number" id="new-prod-rate" placeholder="마일리지 적립률(%) (예: 10)" value="0">
+            <button class="btn-primary" onclick="addProduct()">상품 등록</button>
+        </div>
+        
+        <div class="card">
+            <button class="btn-danger" onclick="resetSystem()">시스템 초기화 (데이터 삭제)</button>
+        </div>
+    </div>
+</div>
+
+<!-- 히스토리 모달 -->
+<div id="history-modal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content">
+        <h3 id="modal-title">내역</h3>
+        <ul id="modal-list" class="history-list"></ul>
+        <button class="btn-secondary" onclick="document.getElementById('history-modal').style.display='none'">닫기</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
